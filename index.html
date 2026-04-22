@@ -1,379 +1,511 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Relay — the real-time AI sales copilot for reps who don't have Gong money. Live objection handling, pricing recall, and follow-up drafts — invisible to everyone but you." />
-    <meta name="theme-color" content="#0b1220" />
-
-    <!-- Open Graph / Twitter -->
-    <meta property="og:title" content="Relay — Real-time AI sales copilot" />
-    <meta property="og:description" content="Gong for reps who don't have Gong money. Live answers during calls, auto-drafted follow-ups after." />
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://relaydesk.github.io/site/" />
-    <meta name="twitter:card" content="summary_large_image" />
-
-    <title>Relay — Real-time AI sales copilot</title>
-
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-      tailwind.config = {
-        theme: {
-          extend: {
-            fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
-            colors: {
-              ink: { 900: '#0b1220', 800: '#111a2e', 700: '#1a2540' },
-              mint: { 400: '#5eead4', 500: '#2dd4bf' },
-              amber: { 400: '#fbbf24' },
-            },
-            animation: { 'fade-up': 'fadeUp 0.6s ease-out both' },
-            keyframes: {
-              fadeUp: {
-                '0%': { opacity: '0', transform: 'translateY(12px)' },
-                '100%': { opacity: '1', transform: 'translateY(0)' },
-              },
-            },
-          },
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Relay — Real-time AI sales copilot</title>
+<meta name="description" content="A second brain for sales calls. Objection handling, battle cards, and framework trackers — live, invisible to screen share, under 800ms." />
+<meta property="og:title" content="Relay — Real-time AI sales copilot" />
+<meta property="og:description" content="Gong for reps who don't have Gong money. Real-time, not post-mortem." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://relaydesk.github.io/" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+          mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
         },
-      };
-    </script>
+        colors: {
+          ink: { 50:'#fafaf9', 100:'#f5f5f4', 200:'#e7e5e4', 300:'#d6d3d1', 400:'#a8a29e', 500:'#78716c', 600:'#57534e', 700:'#44403c', 800:'#292524', 900:'#1c1917', 950:'#0c0a09' },
+          mint: { 400:'#34d399', 500:'#10b981', 600:'#059669' },
+          amber: { 400:'#fbbf24', 500:'#f59e0b' },
+        },
+        animation: {
+          'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+          'float': 'float 6s ease-in-out infinite',
+          'fade-up': 'fade-up 0.6s ease-out',
+        },
+        keyframes: {
+          float: { '0%,100%': { transform: 'translateY(0)' }, '50%': { transform: 'translateY(-8px)' } },
+          'fade-up': { '0%': { opacity: '0', transform: 'translateY(12px)' }, '100%': { opacity: '1', transform: 'translateY(0)' } },
+        },
+      },
+    },
+  };
+</script>
+<style>
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Inter', system-ui, sans-serif; -webkit-font-smoothing: antialiased; background: #fafaf9; color: #0c0a09; }
+  .grain { background-image: radial-gradient(circle at 1px 1px, rgba(0,0,0,0.04) 1px, transparent 0); background-size: 24px 24px; }
+  .gradient-text { background: linear-gradient(135deg, #0c0a09 0%, #44403c 50%, #0c0a09 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .mint-glow { box-shadow: 0 0 60px -10px rgba(16,185,129,0.35); }
+  .card-hover { transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
+  .card-hover:hover { transform: translateY(-2px); border-color: #0c0a09; }
+  details[open] summary svg { transform: rotate(180deg); }
+  summary { list-style: none; cursor: pointer; }
+  summary::-webkit-details-marker { display: none; }
+  .kbd { font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; padding: 2px 6px; border: 1px solid #d6d3d1; border-bottom-width: 2px; border-radius: 4px; background: #fff; color: #292524; }
+</style>
+</head>
+<body class="antialiased">
 
-    <style>
-      html { scroll-behavior: smooth; }
-      body { font-family: 'Inter', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
-      .grad-hero {
-        background:
-          radial-gradient(1200px 600px at 50% -10%, rgba(94, 234, 212, 0.15), transparent 60%),
-          radial-gradient(800px 400px at 80% 20%, rgba(251, 191, 36, 0.08), transparent 60%),
-          #0b1220;
-      }
-      .chip {
-        background: linear-gradient(180deg, rgba(94, 234, 212, 0.15), rgba(94, 234, 212, 0.05));
-        border: 1px solid rgba(94, 234, 212, 0.3);
-      }
-    </style>
-  </head>
+<!-- NAV -->
+<nav class="sticky top-0 z-50 border-b border-ink-200/60 backdrop-blur-lg bg-ink-50/80">
+  <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+    <a href="#" class="flex items-center gap-2 font-bold text-lg tracking-tight">
+      <span class="relative flex h-7 w-7 items-center justify-center rounded-lg bg-ink-950 text-ink-50">
+        <span class="absolute inset-0 rounded-lg bg-mint-500/20 animate-pulse-slow"></span>
+        <svg viewBox="0 0 24 24" class="w-4 h-4 relative" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </span>
+      Relay
+    </a>
+    <div class="hidden md:flex items-center gap-8 text-sm font-medium text-ink-600">
+      <a href="#product" class="hover:text-ink-950 transition">Product</a>
+      <a href="#how" class="hover:text-ink-950 transition">How it works</a>
+      <a href="#pricing" class="hover:text-ink-950 transition">Pricing</a>
+      <a href="#faq" class="hover:text-ink-950 transition">FAQ</a>
+    </div>
+    <a href="#waitlist" class="inline-flex items-center gap-1.5 bg-ink-950 text-ink-50 text-sm font-semibold px-4 py-2 rounded-lg hover:bg-ink-800 transition">
+      Join waitlist
+      <svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </a>
+  </div>
+</nav>
 
-  <body class="bg-white text-ink-900 antialiased">
-    <!-- ========== NAV ========== -->
-    <header class="grad-hero text-white">
-      <nav class="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
-        <a href="#" class="flex items-center gap-2 font-bold text-lg">
-          <span class="inline-block h-7 w-7 rounded-md bg-gradient-to-br from-mint-400 to-mint-500 text-ink-900 grid place-items-center font-black">R</span>
-          Relay
-        </a>
-        <div class="hidden md:flex items-center gap-8 text-sm text-white/70">
-          <a href="#problem" class="hover:text-white">Problem</a>
-          <a href="#product" class="hover:text-white">Product</a>
-          <a href="#how" class="hover:text-white">How it works</a>
-          <a href="#pricing" class="hover:text-white">Pricing</a>
-          <a href="#faq" class="hover:text-white">FAQ</a>
+<!-- HERO -->
+<section class="relative grain overflow-hidden">
+  <div class="absolute top-0 right-0 w-[600px] h-[600px] bg-mint-500/10 rounded-full blur-3xl -z-10"></div>
+  <div class="absolute bottom-0 left-0 w-[500px] h-[500px] bg-amber-400/10 rounded-full blur-3xl -z-10"></div>
+  <div class="max-w-7xl mx-auto px-6 pt-20 pb-24 md:pt-28 md:pb-32 grid lg:grid-cols-12 gap-12 items-center">
+    <div class="lg:col-span-7 animate-fade-up">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-ink-100 border border-ink-200 text-xs font-medium text-ink-700 mb-6">
+        <span class="flex h-2 w-2 rounded-full bg-mint-500 animate-pulse"></span>
+        Private beta — Q3 2026
+      </div>
+      <h1 class="text-5xl md:text-7xl font-black tracking-tight leading-[1.02] mb-6">
+        A second brain<br/>
+        for <span class="gradient-text">every sales call</span>.
+      </h1>
+      <p class="text-lg md:text-xl text-ink-600 leading-relaxed max-w-xl mb-8">
+        Relay listens live, handles objections before you freeze, and drafts the follow-up before the call ends. Invisible to screen share. Under 800ms.
+      </p>
+      <form id="waitlist" onsubmit="handleWaitlist(event)" class="flex flex-col sm:flex-row gap-3 max-w-lg mb-6">
+        <input type="email" required placeholder="you@company.com" class="flex-1 px-4 py-3.5 rounded-lg border border-ink-300 bg-white text-ink-950 placeholder:text-ink-400 focus:outline-none focus:border-ink-950 focus:ring-2 focus:ring-ink-950/10" />
+        <button type="submit" class="bg-ink-950 text-ink-50 font-semibold px-6 py-3.5 rounded-lg hover:bg-ink-800 transition whitespace-nowrap inline-flex items-center justify-center gap-2">
+          Get early access
+          <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+      </form>
+      <p class="text-sm text-ink-500 flex items-center gap-2">
+        <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 13l4 4L19 7"/></svg>
+        No credit card · First 500 get 50% off year one
+      </p>
+    </div>
+
+    <!-- PRODUCT MOCKUP -->
+    <div class="lg:col-span-5 relative">
+      <div class="relative rounded-2xl bg-white border border-ink-200 shadow-2xl overflow-hidden animate-float">
+        <div class="flex items-center gap-1.5 px-4 h-9 border-b border-ink-200 bg-ink-50">
+          <span class="w-2.5 h-2.5 rounded-full bg-red-400"></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-mint-500"></span>
+          <span class="ml-3 text-xs text-ink-500 font-medium">Zoom · Acme Corp · 14:32</span>
         </div>
-        <a href="#waitlist" class="rounded-lg bg-mint-400 px-4 py-2 text-sm font-semibold text-ink-900 hover:bg-mint-500 transition">Join waitlist</a>
-      </nav>
-
-      <!-- ========== HERO ========== -->
-      <section class="mx-auto max-w-6xl px-6 pt-16 pb-24 md:pt-24 md:pb-32">
-        <div class="animate-fade-up">
-          <span class="chip inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-medium text-mint-400">
-            <span class="h-1.5 w-1.5 rounded-full bg-mint-400"></span>
-            Shipping Q3 2026 · Windows first, Mac in week 9
-          </span>
-          <h1 class="mt-6 text-4xl md:text-6xl font-extrabold tracking-tight text-white leading-[1.05]">
-            Gong for reps who don't<br class="hidden md:block" />
-            have <span class="text-mint-400">Gong money.</span>
-          </h1>
-          <p class="mt-6 max-w-2xl text-lg md:text-xl text-white/70 leading-relaxed">
-            Relay is a real-time AI sales copilot that lives as an invisible overlay during your video calls. It listens, reads your own sales docs, and surfaces the right answer live — then drafts your CRM notes and follow-up email after.
-          </p>
-
-          <!-- Waitlist form -->
-          <form id="waitlist" class="mt-10 flex flex-col sm:flex-row gap-3 max-w-lg" onsubmit="handleWaitlist(event)">
-            <input
-              type="email"
-              required
-              placeholder="you@company.com"
-              class="flex-1 rounded-lg bg-white/10 border border-white/15 px-4 py-3 text-white placeholder-white/40 focus:outline-none focus:border-mint-400 focus:ring-1 focus:ring-mint-400"
-            />
-            <button
-              type="submit"
-              class="rounded-lg bg-mint-400 hover:bg-mint-500 px-5 py-3 text-sm font-semibold text-ink-900 transition whitespace-nowrap"
-            >
-              Get early access →
-            </button>
-          </form>
-          <p class="mt-3 text-xs text-white/50">No credit card. Early users get 50% off the first 12 months.</p>
-          <p id="waitlist-msg" class="mt-3 text-sm text-mint-400 hidden">Thanks — you're on the list. We'll email when your invite is ready.</p>
-        </div>
-      </section>
-    </header>
-
-    <!-- ========== SOCIAL PROOF STRIP ========== -->
-    <section class="border-y border-slate-200 bg-slate-50/50 py-8">
-      <div class="mx-auto max-w-6xl px-6">
-        <p class="text-center text-xs uppercase tracking-widest text-slate-500 font-semibold">Built for</p>
-        <div class="mt-4 flex flex-wrap items-center justify-center gap-x-10 gap-y-3 text-sm text-slate-700 font-medium">
-          <span>Founders doing their own sales</span>
-          <span class="text-slate-300">•</span>
-          <span>First AE hires at Seed / Series A</span>
-          <span class="text-slate-300">•</span>
-          <span>Agency account managers</span>
-          <span class="text-slate-300">•</span>
-          <span>Solo consultants &amp; recruiters</span>
+        <div class="aspect-video bg-gradient-to-br from-ink-100 to-ink-200 relative">
+          <div class="absolute inset-4 rounded-lg bg-ink-800 flex items-center justify-center">
+            <div class="w-20 h-20 rounded-full bg-ink-700 flex items-center justify-center text-ink-300 font-bold text-2xl">MR</div>
+          </div>
+          <div class="absolute bottom-2 left-2 px-2 py-1 rounded bg-ink-950/70 text-ink-50 text-xs font-medium">Maya · VP Ops</div>
         </div>
       </div>
-    </section>
-
-    <!-- ========== PROBLEM ========== -->
-    <section id="problem" class="mx-auto max-w-6xl px-6 py-20 md:py-28">
-      <div class="max-w-3xl">
-        <p class="text-sm font-semibold text-mint-500 uppercase tracking-wider">The problem</p>
-        <h2 class="mt-2 text-3xl md:text-4xl font-bold tracking-tight">Sales calls are unforgiving. Memory isn't.</h2>
-        <p class="mt-5 text-lg text-slate-600">
-          The deal is won or lost in ten seconds — the moment after a prospect asks a question you weren't ready for. Current tools cost $100K/year and only help <em>after</em> the call, or they record passively without helping in the moment.
+      <div class="absolute -bottom-8 -left-8 md:-left-16 w-[85%] bg-ink-950 text-ink-50 rounded-2xl p-5 shadow-2xl mint-glow border border-ink-800">
+        <div class="flex items-center gap-2 mb-3">
+          <span class="flex h-2 w-2 rounded-full bg-mint-500 animate-pulse"></span>
+          <span class="text-xs font-semibold text-mint-400 uppercase tracking-wider">Objection detected</span>
+          <span class="ml-auto text-xs text-ink-400 font-mono">0.6s</span>
+        </div>
+        <p class="text-sm text-ink-300 mb-3 leading-relaxed">
+          <span class="text-ink-500">"</span>We already have Salesforce and nobody uses it.<span class="text-ink-500">"</span>
         </p>
-      </div>
-
-      <div class="mt-14 grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div class="rounded-2xl border border-slate-200 p-6 hover:shadow-lg hover:border-mint-400 transition">
-          <div class="h-10 w-10 rounded-lg bg-mint-400/20 grid place-items-center text-mint-500 font-bold">1</div>
-          <h3 class="mt-4 font-semibold text-lg">Objection freeze</h3>
-          <p class="mt-2 text-slate-600 text-sm leading-relaxed">"Too expensive." "We already use X." You know the counter — somewhere. But the pause gives it away. 30% of pipeline dies to indecision.</p>
+        <div class="border-t border-ink-800 pt-3">
+          <p class="text-xs text-mint-400 font-semibold mb-1.5">SUGGESTED REPLY</p>
+          <p class="text-sm leading-relaxed">"That's the exact problem Relay solves — reps don't have to log anything. We capture the call and draft the CRM note automatically."</p>
         </div>
-        <div class="rounded-2xl border border-slate-200 p-6 hover:shadow-lg hover:border-mint-400 transition">
-          <div class="h-10 w-10 rounded-lg bg-mint-400/20 grid place-items-center text-mint-500 font-bold">2</div>
-          <h3 class="mt-4 font-semibold text-lg">Can't recall specs</h3>
-          <p class="mt-2 text-slate-600 text-sm leading-relaxed">Exact pricing, edge-case limits, compliance answers. "Let me get back to you" is how warm deals go cold.</p>
-        </div>
-        <div class="rounded-2xl border border-slate-200 p-6 hover:shadow-lg hover:border-mint-400 transition">
-          <div class="h-10 w-10 rounded-lg bg-mint-400/20 grid place-items-center text-mint-500 font-bold">3</div>
-          <h3 class="mt-4 font-semibold text-lg">Competitor blind spots</h3>
-          <p class="mt-2 text-slate-600 text-sm leading-relaxed">Prospect drops a competitor name. You improvise. Battle cards live in a Notion page you haven't opened in weeks.</p>
+        <div class="flex items-center gap-2 mt-3 pt-3 border-t border-ink-800">
+          <span class="kbd bg-ink-900 border-ink-700 text-ink-300">⌘</span>
+          <span class="kbd bg-ink-900 border-ink-700 text-ink-300">⇧</span>
+          <span class="kbd bg-ink-900 border-ink-700 text-ink-300">Space</span>
+          <span class="text-xs text-ink-500 ml-auto">to drop in chat</span>
         </div>
       </div>
-    </section>
+    </div>
+  </div>
 
-    <!-- ========== PRODUCT ========== -->
-    <section id="product" class="bg-ink-900 text-white py-20 md:py-28">
-      <div class="mx-auto max-w-6xl px-6">
-        <div class="max-w-3xl">
-          <p class="text-sm font-semibold text-mint-400 uppercase tracking-wider">What Relay does</p>
-          <h2 class="mt-2 text-3xl md:text-4xl font-bold tracking-tight">A second brain during every call.</h2>
-          <p class="mt-5 text-lg text-white/70">
-            Invisible desktop overlay. Listens through OS-level loopback. Indexes your own sales docs with RAG. Suggests what to say the moment it matters.
-          </p>
+  <!-- SPECS STRIP -->
+  <div class="border-t border-ink-200 bg-white">
+    <div class="max-w-7xl mx-auto px-6 py-8 grid grid-cols-2 md:grid-cols-4 gap-8">
+      <div>
+        <div class="text-3xl font-black tracking-tight">&lt;800ms</div>
+        <div class="text-sm text-ink-500 mt-1">Suggestion latency</div>
+      </div>
+      <div>
+        <div class="text-3xl font-black tracking-tight">30+</div>
+        <div class="text-sm text-ink-500 mt-1">Languages supported</div>
+      </div>
+      <div>
+        <div class="text-3xl font-black tracking-tight">100%</div>
+        <div class="text-sm text-ink-500 mt-1">Screen-share invisible</div>
+      </div>
+      <div>
+        <div class="text-3xl font-black tracking-tight">Mac · Win</div>
+        <div class="text-sm text-ink-500 mt-1">Native desktop</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BUILT FOR -->
+<section class="py-12 border-b border-ink-200">
+  <div class="max-w-7xl mx-auto px-6">
+    <p class="text-xs font-semibold text-ink-500 uppercase tracking-widest mb-6 text-center">Built for</p>
+    <div class="flex flex-wrap justify-center gap-x-12 gap-y-4 text-lg md:text-xl font-bold text-ink-300">
+      <span class="hover:text-ink-950 transition">Founders closing their own deals</span>
+      <span class="hover:text-ink-950 transition">First AE hires</span>
+      <span class="hover:text-ink-950 transition">Agency AMs</span>
+      <span class="hover:text-ink-950 transition">Solo consultants</span>
+      <span class="hover:text-ink-950 transition">Fractional sales leads</span>
+    </div>
+  </div>
+</section>
+
+<!-- PROBLEM -->
+<section class="py-24 md:py-32">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="max-w-3xl mb-16">
+      <p class="text-sm font-semibold text-mint-600 uppercase tracking-widest mb-4">The problem</p>
+      <h2 class="text-4xl md:text-6xl font-black tracking-tight leading-[1.05] mb-6">
+        Gong tells you what went wrong <span class="text-ink-400">after</span> the deal is dead.
+      </h2>
+      <p class="text-xl text-ink-600 leading-relaxed">
+        Call coaching tools are post-mortems. You need a cardiologist in the room.
+      </p>
+    </div>
+    <div class="grid md:grid-cols-3 gap-5">
+      <div class="p-8 rounded-2xl bg-white border border-ink-200 card-hover">
+        <div class="w-10 h-10 rounded-lg bg-ink-100 flex items-center justify-center mb-5">
+          <svg viewBox="0 0 24 24" class="w-5 h-5 text-ink-700" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4m0 4h.01M4.93 19h14.14c1.54 0 2.5-1.67 1.73-3L13.73 4a2 2 0 00-3.46 0L3.2 16c-.77 1.33.19 3 1.73 3z"/></svg>
         </div>
-
-        <div class="mt-14 grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div class="rounded-2xl bg-ink-800 border border-white/10 p-7 hover:border-mint-400/50 transition">
-            <div class="h-11 w-11 rounded-lg bg-mint-400/15 grid place-items-center text-mint-400 text-2xl">🎯</div>
-            <h3 class="mt-4 font-semibold text-xl">Live objection handling</h3>
-            <p class="mt-2 text-white/60 leading-relaxed">The moment an objection is detected, the counter-position from <em>your</em> playbook appears. Not generic LLM output — your own proven language.</p>
-          </div>
-          <div class="rounded-2xl bg-ink-800 border border-white/10 p-7 hover:border-mint-400/50 transition">
-            <div class="h-11 w-11 rounded-lg bg-mint-400/15 grid place-items-center text-mint-400 text-2xl">💬</div>
-            <h3 class="mt-4 font-semibold text-xl">Competitor battle cards</h3>
-            <p class="mt-2 text-white/60 leading-relaxed">Prospect says a competitor name — Relay surfaces your positioning in under a second. Works for any competitor you've uploaded a doc for.</p>
-          </div>
-          <div class="rounded-2xl bg-ink-800 border border-white/10 p-7 hover:border-mint-400/50 transition">
-            <div class="h-11 w-11 rounded-lg bg-mint-400/15 grid place-items-center text-mint-400 text-2xl">📋</div>
-            <h3 class="mt-4 font-semibold text-xl">Discovery framework trackers</h3>
-            <p class="mt-2 text-white/60 leading-relaxed">MEDDIC, BANT, SPICED, SPIN — live-aware. Nudges you the moment you've forgotten to ask about budget, timeline, or decision-maker.</p>
-          </div>
-          <div class="rounded-2xl bg-ink-800 border border-white/10 p-7 hover:border-mint-400/50 transition">
-            <div class="h-11 w-11 rounded-lg bg-mint-400/15 grid place-items-center text-mint-400 text-2xl">✍️</div>
-            <h3 class="mt-4 font-semibold text-xl">Auto-drafted CRM + follow-up</h3>
-            <p class="mt-2 text-white/60 leading-relaxed">After the call, paste-ready notes for Salesforce/HubSpot plus a follow-up email drafted in your voice. 20 minutes of admin, gone.</p>
-          </div>
+        <h3 class="font-bold text-lg mb-2">You freeze on objections</h3>
+        <p class="text-ink-600 leading-relaxed text-sm">"Your price is too high" hits and your brain stalls. By the time you remember the rebuttal, the momentum is gone.</p>
+      </div>
+      <div class="p-8 rounded-2xl bg-white border border-ink-200 card-hover">
+        <div class="w-10 h-10 rounded-lg bg-ink-100 flex items-center justify-center mb-5">
+          <svg viewBox="0 0 24 24" class="w-5 h-5 text-ink-700" fill="none" stroke="currentColor" stroke-width="2"><path d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
         </div>
+        <h3 class="font-bold text-lg mb-2">You can't recall the spec</h3>
+        <p class="text-ink-600 leading-relaxed text-sm">They ask a deep integration question. You guess. Later you discover you promised something that doesn't ship until Q4.</p>
+      </div>
+      <div class="p-8 rounded-2xl bg-white border border-ink-200 card-hover">
+        <div class="w-10 h-10 rounded-lg bg-ink-100 flex items-center justify-center mb-5">
+          <svg viewBox="0 0 24 24" class="w-5 h-5 text-ink-700" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+        </div>
+        <h3 class="font-bold text-lg mb-2">You fly blind on competitors</h3>
+        <p class="text-ink-600 leading-relaxed text-sm">"We're evaluating against [Competitor]." You know the name. You don't know the three things they do worse than you.</p>
+      </div>
+    </div>
+  </div>
+</section>
 
-        <!-- Invisibility callout -->
-        <div class="mt-10 rounded-2xl border border-mint-400/30 bg-mint-400/5 p-6 md:p-8 flex flex-col md:flex-row items-start md:items-center gap-4">
-          <div class="h-12 w-12 rounded-lg bg-mint-400 grid place-items-center text-ink-900 text-2xl font-bold">👻</div>
-          <div>
-            <h3 class="font-semibold text-lg">Invisible to everyone but you.</h3>
-            <p class="mt-1 text-white/70 text-sm">Excluded from screen share and call recordings at the OS compositor level. Zoom, Meet, Teams — can't see it. Your prospect never knows it's there.</p>
+<!-- PRODUCT / FEATURES -->
+<section id="product" class="py-24 md:py-32 bg-ink-950 text-ink-50 relative overflow-hidden">
+  <div class="absolute top-0 right-0 w-[800px] h-[800px] bg-mint-500/10 rounded-full blur-3xl"></div>
+  <div class="max-w-7xl mx-auto px-6 relative">
+    <div class="max-w-3xl mb-20">
+      <p class="text-sm font-semibold text-mint-400 uppercase tracking-widest mb-4">The fix</p>
+      <h2 class="text-4xl md:text-6xl font-black tracking-tight leading-[1.05] mb-6">Real-time. Not post-mortem.</h2>
+      <p class="text-xl text-ink-400 leading-relaxed">Four things Relay does during the call — not after.</p>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-5">
+      <div class="p-8 rounded-2xl bg-ink-900 border border-ink-800 card-hover">
+        <div class="flex items-center gap-3 mb-6">
+          <div class="w-10 h-10 rounded-lg bg-mint-500/10 text-mint-400 flex items-center justify-center">
+            <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          </div>
+          <h3 class="text-xl font-bold">Objection handling, live</h3>
+        </div>
+        <p class="text-ink-400 leading-relaxed text-sm mb-5">Prospect pushes back. Relay detects it inside a second, surfaces your best rebuttal scripted from your playbook — not a generic LLM hallucination.</p>
+        <div class="rounded-lg bg-ink-950 border border-ink-800 p-4 font-mono text-xs">
+          <div class="text-ink-500 mb-1">// detected</div>
+          <div class="text-ink-300">"too expensive"</div>
+          <div class="text-mint-400 mt-2 mb-1">// suggested</div>
+          <div class="text-ink-100 leading-relaxed">"What does the pricing need to look like for this to be a yes?"</div>
+        </div>
+      </div>
+      <div class="p-8 rounded-2xl bg-ink-900 border border-ink-800 card-hover">
+        <div class="flex items-center gap-3 mb-6">
+          <div class="w-10 h-10 rounded-lg bg-mint-500/10 text-mint-400 flex items-center justify-center">
+            <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l7-3 7 3z"/></svg>
+          </div>
+          <h3 class="text-xl font-bold">Battle cards on demand</h3>
+        </div>
+        <p class="text-ink-400 leading-relaxed text-sm mb-5">They mention a competitor. Relay pulls up the head-to-head — three points where you win, three they'll attack you on, and the price gap.</p>
+        <div class="flex gap-2 flex-wrap">
+          <span class="px-3 py-1 rounded-md bg-ink-800 text-xs font-medium">vs Gong</span>
+          <span class="px-3 py-1 rounded-md bg-ink-800 text-xs font-medium">vs Chorus</span>
+          <span class="px-3 py-1 rounded-md bg-ink-800 text-xs font-medium">vs Fireflies</span>
+          <span class="px-3 py-1 rounded-md bg-mint-500/10 text-mint-400 text-xs font-medium border border-mint-500/30">+ any you upload</span>
+        </div>
+      </div>
+      <div class="p-8 rounded-2xl bg-ink-900 border border-ink-800 card-hover">
+        <div class="flex items-center gap-3 mb-6">
+          <div class="w-10 h-10 rounded-lg bg-mint-500/10 text-mint-400 flex items-center justify-center">
+            <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+          </div>
+          <h3 class="text-xl font-bold">Framework trackers</h3>
+        </div>
+        <p class="text-ink-400 leading-relaxed text-sm mb-5">BANT. MEDDIC. SPICED. Relay ticks off boxes as the conversation happens and nudges you when you're missing Decision Criteria.</p>
+        <div class="space-y-2">
+          <div class="flex items-center gap-2 text-sm"><svg viewBox="0 0 24 24" class="w-4 h-4 text-mint-400" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg><span class="text-ink-300">Metrics — $2M ARR target</span></div>
+          <div class="flex items-center gap-2 text-sm"><svg viewBox="0 0 24 24" class="w-4 h-4 text-mint-400" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg><span class="text-ink-300">Economic buyer — Maya</span></div>
+          <div class="flex items-center gap-2 text-sm"><svg viewBox="0 0 24 24" class="w-4 h-4 text-ink-600" fill="none" stroke="currentColor" stroke-width="3"><circle cx="12" cy="12" r="9"/></svg><span class="text-ink-500">Decision criteria — <span class="text-amber-400">ask next</span></span></div>
+        </div>
+      </div>
+      <div class="p-8 rounded-2xl bg-ink-900 border border-ink-800 card-hover">
+        <div class="flex items-center gap-3 mb-6">
+          <div class="w-10 h-10 rounded-lg bg-mint-500/10 text-mint-400 flex items-center justify-center">
+            <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          </div>
+          <h3 class="text-xl font-bold">CRM note, auto-drafted</h3>
+        </div>
+        <p class="text-ink-400 leading-relaxed text-sm mb-5">Call ends. Before you close the window, Relay hands you the summary, next steps, and a follow-up email ready to paste into Salesforce or HubSpot.</p>
+        <div class="rounded-lg bg-ink-950 border border-ink-800 p-4 text-xs space-y-1">
+          <div class="text-ink-500">Next steps:</div>
+          <div class="text-ink-300">→ Send security one-pager by Fri</div>
+          <div class="text-ink-300">→ Intro to their CTO Tuesday</div>
+          <div class="text-ink-300">→ Multi-year pricing scenario</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Invisibility callout -->
+    <div class="mt-16 p-10 md:p-12 rounded-3xl bg-gradient-to-br from-mint-500/10 via-ink-900 to-ink-900 border border-mint-500/20">
+      <div class="grid md:grid-cols-2 gap-8 items-center">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-mint-500/10 border border-mint-500/30 text-mint-400 text-xs font-semibold mb-4">
+            <svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+            INVISIBLE BY DEFAULT
+          </div>
+          <h3 class="text-3xl md:text-4xl font-black tracking-tight mb-4">The prospect never sees it.</h3>
+          <p class="text-ink-400 leading-relaxed">Relay runs as a native overlay that's excluded from screen share on Zoom, Meet, Teams, and Webex. Your prospect sees your face and your slides — nothing else.</p>
+        </div>
+        <div class="flex justify-center">
+          <div class="relative">
+            <div class="w-48 h-32 rounded-xl bg-ink-800 border border-ink-700 flex items-center justify-center text-ink-500 text-xs">Their screen-share view</div>
+            <div class="absolute -top-3 -right-3 w-40 h-24 rounded-xl bg-ink-950 border border-mint-500/40 mint-glow flex items-center justify-center text-mint-400 text-xs font-semibold">Your Relay overlay</div>
           </div>
         </div>
       </div>
-    </section>
+    </div>
+  </div>
+</section>
 
-    <!-- ========== HOW IT WORKS ========== -->
-    <section id="how" class="mx-auto max-w-6xl px-6 py-20 md:py-28">
-      <div class="max-w-3xl">
-        <p class="text-sm font-semibold text-mint-500 uppercase tracking-wider">How it works</p>
-        <h2 class="mt-2 text-3xl md:text-4xl font-bold tracking-tight">Productive in ten minutes. No IT.</h2>
-      </div>
-
-      <div class="mt-14 grid grid-cols-1 md:grid-cols-3 gap-10">
+<!-- HOW IT WORKS -->
+<section id="how" class="py-24 md:py-32">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="max-w-3xl mb-16">
+      <p class="text-sm font-semibold text-mint-600 uppercase tracking-widest mb-4">How it works</p>
+      <h2 class="text-4xl md:text-6xl font-black tracking-tight leading-[1.05] mb-6">Three steps. Twelve minutes.</h2>
+    </div>
+    <div class="grid md:grid-cols-3 gap-5">
+      <div class="p-8 rounded-2xl bg-white border border-ink-200 relative overflow-hidden">
+        <div class="absolute -top-5 -left-2 text-7xl font-black text-ink-100 leading-none select-none">01</div>
         <div class="relative">
-          <div class="text-6xl font-black text-mint-400/30">01</div>
-          <h3 class="mt-2 text-xl font-semibold">Install &amp; sign in</h3>
-          <p class="mt-3 text-slate-600">Download for Windows or Mac. Sign in with Google or email. No admin rights required — runs as a regular desktop app.</p>
+          <h3 class="font-bold text-xl mb-3">Install the desktop app</h3>
+          <p class="text-ink-600 leading-relaxed text-sm">Mac or Windows. Signs in with your work email. Grants mic and system-audio access.</p>
         </div>
+      </div>
+      <div class="p-8 rounded-2xl bg-white border border-ink-200 relative overflow-hidden">
+        <div class="absolute -top-5 -left-2 text-7xl font-black text-ink-100 leading-none select-none">02</div>
         <div class="relative">
-          <div class="text-6xl font-black text-mint-400/30">02</div>
-          <h3 class="mt-2 text-xl font-semibold">Upload your docs</h3>
-          <p class="mt-3 text-slate-600">Drag in your battle cards, pricing sheets, case studies. Or connect Google Drive. Relay indexes them privately — your content never trains foundation models.</p>
+          <h3 class="font-bold text-xl mb-3">Upload your playbook</h3>
+          <p class="text-ink-600 leading-relaxed text-sm">PDF, deck, Notion export — anything. Relay extracts objections, battle cards, and pricing. Five minutes.</p>
         </div>
+      </div>
+      <div class="p-8 rounded-2xl bg-white border border-ink-200 relative overflow-hidden">
+        <div class="absolute -top-5 -left-2 text-7xl font-black text-ink-100 leading-none select-none">03</div>
         <div class="relative">
-          <div class="text-6xl font-black text-mint-400/30">03</div>
-          <h3 class="mt-2 text-xl font-semibold">Go on calls</h3>
-          <p class="mt-3 text-slate-600">Start any call on any platform. Relay listens, suggests, tracks the framework — and writes your CRM notes when you hang up.</p>
+          <h3 class="font-bold text-xl mb-3">Take your next call</h3>
+          <p class="text-ink-600 leading-relaxed text-sm">Relay wakes up automatically when Zoom/Meet/Teams starts. You see suggestions. They see you.</p>
         </div>
       </div>
-    </section>
+    </div>
+  </div>
+</section>
 
-    <!-- ========== PRICING ========== -->
-    <section id="pricing" class="bg-slate-50 py-20 md:py-28">
-      <div class="mx-auto max-w-6xl px-6">
-        <div class="max-w-3xl">
-          <p class="text-sm font-semibold text-mint-500 uppercase tracking-wider">Pricing</p>
-          <h2 class="mt-2 text-3xl md:text-4xl font-bold tracking-tight">Priced for an individual's budget, not procurement.</h2>
-          <p class="mt-4 text-slate-600 text-lg">Annual discount: 20%. 7-day free trial of all Solo features — no credit card.</p>
+<!-- PRICING -->
+<section id="pricing" class="py-24 md:py-32 bg-ink-100">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="max-w-3xl mb-16 text-center mx-auto">
+      <p class="text-sm font-semibold text-mint-600 uppercase tracking-widest mb-4">Pricing</p>
+      <h2 class="text-4xl md:text-6xl font-black tracking-tight leading-[1.05] mb-6">A fraction of a deal saved.</h2>
+      <p class="text-lg text-ink-600">One prevented objection-freeze pays for a year.</p>
+    </div>
+    <div class="grid md:grid-cols-3 gap-5 max-w-5xl mx-auto">
+      <div class="p-8 rounded-2xl bg-white border border-ink-200">
+        <h3 class="font-bold text-sm uppercase tracking-widest text-ink-500 mb-2">Solo</h3>
+        <div class="mb-6">
+          <span class="text-5xl font-black tracking-tight">$49</span>
+          <span class="text-ink-500 ml-1">/mo</span>
         </div>
-
-        <div class="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
-          <!-- Solo -->
-          <div class="rounded-2xl bg-white border border-slate-200 p-8">
-            <h3 class="font-semibold text-lg">Solo</h3>
-            <p class="mt-2 text-slate-500 text-sm">For individual reps and founders doing their own sales.</p>
-            <div class="mt-6 flex items-baseline">
-              <span class="text-4xl font-bold">$49</span>
-              <span class="ml-2 text-slate-500">/ month</span>
-            </div>
-            <ul class="mt-6 space-y-3 text-sm text-slate-700">
-              <li class="flex gap-2"><span class="text-mint-500">✓</span> 50 calls per month</li>
-              <li class="flex gap-2"><span class="text-mint-500">✓</span> All core features</li>
-              <li class="flex gap-2"><span class="text-mint-500">✓</span> CRM paste-ready notes</li>
-              <li class="flex gap-2"><span class="text-mint-500">✓</span> Email drafting</li>
-            </ul>
-          </div>
-
-          <!-- Solo Pro (popular) -->
-          <div class="rounded-2xl bg-ink-900 text-white border-2 border-mint-400 p-8 relative">
-            <span class="absolute -top-3 left-1/2 -translate-x-1/2 bg-mint-400 text-ink-900 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full">Most popular</span>
-            <h3 class="font-semibold text-lg">Solo Pro</h3>
-            <p class="mt-2 text-white/60 text-sm">For reps on 4+ calls/day who want local-mode privacy.</p>
-            <div class="mt-6 flex items-baseline">
-              <span class="text-4xl font-bold">$99</span>
-              <span class="ml-2 text-white/60">/ month</span>
-            </div>
-            <ul class="mt-6 space-y-3 text-sm text-white/80">
-              <li class="flex gap-2"><span class="text-mint-400">✓</span> Unlimited calls</li>
-              <li class="flex gap-2"><span class="text-mint-400">✓</span> Local-mode transcription (no cloud)</li>
-              <li class="flex gap-2"><span class="text-mint-400">✓</span> Salesforce / HubSpot auto-push</li>
-              <li class="flex gap-2"><span class="text-mint-400">✓</span> Priority support</li>
-            </ul>
-          </div>
-
-          <!-- Team -->
-          <div class="rounded-2xl bg-white border border-slate-200 p-8">
-            <h3 class="font-semibold text-lg">Team</h3>
-            <p class="mt-2 text-slate-500 text-sm">2–20 person sales teams. 5-seat minimum.</p>
-            <div class="mt-6 flex items-baseline">
-              <span class="text-4xl font-bold">$79</span>
-              <span class="ml-2 text-slate-500">/ seat / month</span>
-            </div>
-            <ul class="mt-6 space-y-3 text-sm text-slate-700">
-              <li class="flex gap-2"><span class="text-mint-500">✓</span> Everything in Solo Pro</li>
-              <li class="flex gap-2"><span class="text-mint-500">✓</span> Shared playbooks</li>
-              <li class="flex gap-2"><span class="text-mint-500">✓</span> Admin dashboard</li>
-              <li class="flex gap-2"><span class="text-mint-500">✓</span> Slack digest</li>
-            </ul>
-          </div>
+        <p class="text-ink-600 text-sm mb-6">For founders and first reps.</p>
+        <ul class="space-y-3 text-sm mb-8">
+          <li class="flex gap-2"><svg viewBox="0 0 24 24" class="w-4 h-4 text-mint-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>Up to 40 calls / month</li>
+          <li class="flex gap-2"><svg viewBox="0 0 24 24" class="w-4 h-4 text-mint-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>Live objection + battle cards</li>
+          <li class="flex gap-2"><svg viewBox="0 0 24 24" class="w-4 h-4 text-mint-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>CRM note drafts</li>
+          <li class="flex gap-2"><svg viewBox="0 0 24 24" class="w-4 h-4 text-mint-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>1 framework tracker</li>
+        </ul>
+        <a href="#waitlist" class="block text-center py-3 rounded-lg bg-ink-100 font-semibold hover:bg-ink-200 transition">Join waitlist</a>
+      </div>
+      <div class="p-8 rounded-2xl bg-ink-950 text-ink-50 border border-ink-950 relative shadow-2xl md:-mt-4">
+        <div class="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-mint-500 text-ink-950 text-xs font-bold uppercase tracking-wider">Most popular</div>
+        <h3 class="font-bold text-sm uppercase tracking-widest text-mint-400 mb-2">Solo Pro</h3>
+        <div class="mb-6">
+          <span class="text-5xl font-black tracking-tight">$99</span>
+          <span class="text-ink-400 ml-1">/mo</span>
         </div>
-
-        <p class="mt-8 text-center text-sm text-slate-500">Enterprise (20+ seats) — SSO, SAML, SCIM, SOC 2, on-prem option. <a href="mailto:hello@relay.app" class="text-mint-500 font-medium hover:underline">Contact sales</a>.</p>
+        <p class="text-ink-400 text-sm mb-6">For AEs and consultants in the deep end.</p>
+        <ul class="space-y-3 text-sm mb-8">
+          <li class="flex gap-2"><svg viewBox="0 0 24 24" class="w-4 h-4 text-mint-400 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>Unlimited calls</li>
+          <li class="flex gap-2"><svg viewBox="0 0 24 24" class="w-4 h-4 text-mint-400 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>All frameworks (BANT, MEDDIC, SPICED)</li>
+          <li class="flex gap-2"><svg viewBox="0 0 24 24" class="w-4 h-4 text-mint-400 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>Custom battle cards</li>
+          <li class="flex gap-2"><svg viewBox="0 0 24 24" class="w-4 h-4 text-mint-400 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>Salesforce + HubSpot sync</li>
+          <li class="flex gap-2"><svg viewBox="0 0 24 24" class="w-4 h-4 text-mint-400 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>Priority latency tier</li>
+        </ul>
+        <a href="#waitlist" class="block text-center py-3 rounded-lg bg-mint-500 text-ink-950 font-semibold hover:bg-mint-400 transition">Get early access</a>
       </div>
-    </section>
-
-    <!-- ========== FAQ ========== -->
-    <section id="faq" class="mx-auto max-w-4xl px-6 py-20 md:py-28">
-      <div class="text-center">
-        <p class="text-sm font-semibold text-mint-500 uppercase tracking-wider">FAQ</p>
-        <h2 class="mt-2 text-3xl md:text-4xl font-bold tracking-tight">The honest questions.</h2>
-      </div>
-
-      <div class="mt-12 divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white">
-        <details class="group p-6">
-          <summary class="flex justify-between items-center cursor-pointer font-semibold text-lg">Is this for cheating on interviews? <span class="text-mint-500 transition group-open:rotate-45 text-2xl">+</span></summary>
-          <p class="mt-3 text-slate-600">No — and we refuse to build for it. Relay is for sales professionals on real prospect calls. Our terms of service prohibit interview use, and we'll keep it that way.</p>
-        </details>
-        <details class="group p-6">
-          <summary class="flex justify-between items-center cursor-pointer font-semibold text-lg">Can the prospect see it on screen share? <span class="text-mint-500 transition group-open:rotate-45 text-2xl">+</span></summary>
-          <p class="mt-3 text-slate-600">No. The overlay is excluded from screen capture at the OS compositor level — Zoom, Meet, Teams, Slack Huddle, and OBS all see your actual screen without it.</p>
-        </details>
-        <details class="group p-6">
-          <summary class="flex justify-between items-center cursor-pointer font-semibold text-lg">Is recording calls legal? <span class="text-mint-500 transition group-open:rotate-45 text-2xl">+</span></summary>
-          <p class="mt-3 text-slate-600">Relay doesn't record — it transcribes live and discards the audio. We also include an auto-disclosure setting for two-party-consent states (California, Florida, etc.). You control whether to announce AI-assistant use.</p>
-        </details>
-        <details class="group p-6">
-          <summary class="flex justify-between items-center cursor-pointer font-semibold text-lg">Does my data train your models? <span class="text-mint-500 transition group-open:rotate-45 text-2xl">+</span></summary>
-          <p class="mt-3 text-slate-600">Never. Your uploaded docs and call transcripts are yours. Solo Pro adds local-mode transcription so audio never leaves your machine.</p>
-        </details>
-        <details class="group p-6">
-          <summary class="flex justify-between items-center cursor-pointer font-semibold text-lg">Which platforms are supported? <span class="text-mint-500 transition group-open:rotate-45 text-2xl">+</span></summary>
-          <p class="mt-3 text-slate-600">Any platform that plays audio through your OS: Zoom, Google Meet, Microsoft Teams, Slack Huddle, Dialpad, phone calls via browser. If you can hear it, Relay can hear it.</p>
-        </details>
-        <details class="group p-6">
-          <summary class="flex justify-between items-center cursor-pointer font-semibold text-lg">When's it ready? <span class="text-mint-500 transition group-open:rotate-45 text-2xl">+</span></summary>
-          <p class="mt-3 text-slate-600">Public launch in Q3 2026 on Windows and Mac. Waitlist gets first invites plus 50% off the first 12 months.</p>
-        </details>
-      </div>
-    </section>
-
-    <!-- ========== FINAL CTA ========== -->
-    <section class="grad-hero text-white py-20 md:py-24">
-      <div class="mx-auto max-w-3xl px-6 text-center">
-        <h2 class="text-3xl md:text-4xl font-bold tracking-tight">Stop losing deals to memory.</h2>
-        <p class="mt-4 text-lg text-white/70">Join the waitlist. First 500 users get 50% off the first 12 months.</p>
-        <form class="mt-8 flex flex-col sm:flex-row gap-3 max-w-lg mx-auto" onsubmit="handleWaitlist(event)">
-          <input type="email" required placeholder="you@company.com" class="flex-1 rounded-lg bg-white/10 border border-white/15 px-4 py-3 text-white placeholder-white/40 focus:outline-none focus:border-mint-400 focus:ring-1 focus:ring-mint-400" />
-          <button type="submit" class="rounded-lg bg-mint-400 hover:bg-mint-500 px-5 py-3 text-sm font-semibold text-ink-900 transition whitespace-nowrap">Join waitlist</button>
-        </form>
-      </div>
-    </section>
-
-    <!-- ========== FOOTER ========== -->
-    <footer class="bg-ink-900 text-white/60">
-      <div class="mx-auto max-w-6xl px-6 py-10 flex flex-col md:flex-row items-center justify-between gap-6">
-        <div class="flex items-center gap-2 text-white font-bold">
-          <span class="inline-block h-7 w-7 rounded-md bg-gradient-to-br from-mint-400 to-mint-500 text-ink-900 grid place-items-center font-black">R</span>
-          Relay
+      <div class="p-8 rounded-2xl bg-white border border-ink-200">
+        <h3 class="font-bold text-sm uppercase tracking-widest text-ink-500 mb-2">Team</h3>
+        <div class="mb-6">
+          <span class="text-5xl font-black tracking-tight">$79</span>
+          <span class="text-ink-500 ml-1">/seat/mo</span>
         </div>
-        <div class="flex gap-6 text-sm">
-          <a href="#" class="hover:text-white">Privacy</a>
-          <a href="#" class="hover:text-white">Terms</a>
-          <a href="#" class="hover:text-white">Security</a>
-          <a href="mailto:hello@relay.app" class="hover:text-white">Contact</a>
-        </div>
-        <p class="text-xs">© 2026 Relaydesk. All rights reserved.</p>
+        <p class="text-ink-600 text-sm mb-6">For small sales teams (3+ seats).</p>
+        <ul class="space-y-3 text-sm mb-8">
+          <li class="flex gap-2"><svg viewBox="0 0 24 24" class="w-4 h-4 text-mint-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>Everything in Solo Pro</li>
+          <li class="flex gap-2"><svg viewBox="0 0 24 24" class="w-4 h-4 text-mint-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>Shared playbook library</li>
+          <li class="flex gap-2"><svg viewBox="0 0 24 24" class="w-4 h-4 text-mint-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>Manager coaching dashboard</li>
+          <li class="flex gap-2"><svg viewBox="0 0 24 24" class="w-4 h-4 text-mint-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>SSO + audit logs</li>
+        </ul>
+        <a href="#waitlist" class="block text-center py-3 rounded-lg bg-ink-100 font-semibold hover:bg-ink-200 transition">Talk to us</a>
       </div>
-    </footer>
+    </div>
+  </div>
+</section>
 
-    <!-- ========== WAITLIST HANDLER (placeholder) ========== -->
-    <script>
-      // TODO: wire to Formspree/Tally/your backend. For now, shows a thank-you state.
-      // Formspree setup: https://formspree.io → new form → replace FORMSPREE_ID below
-      // Then replace this function body with:
-      //   const res = await fetch('https://formspree.io/f/FORMSPREE_ID', { method: 'POST', body: new FormData(e.target), headers: { Accept: 'application/json' } });
-      function handleWaitlist(e) {
-        e.preventDefault();
-        const msg = document.getElementById('waitlist-msg');
-        if (msg) { msg.classList.remove('hidden'); }
-        e.target.reset();
-        // Scroll to the success message if we're on the hero form
-        if (e.target.id === 'waitlist') {
-          msg?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        } else {
-          alert("Thanks — you're on the list. We'll email when your invite is ready.");
-        }
-      }
-    </script>
-  </body>
+<!-- FAQ -->
+<section id="faq" class="py-24 md:py-32">
+  <div class="max-w-4xl mx-auto px-6">
+    <div class="max-w-3xl mb-16">
+      <p class="text-sm font-semibold text-mint-600 uppercase tracking-widest mb-4">FAQ</p>
+      <h2 class="text-4xl md:text-5xl font-black tracking-tight leading-[1.05]">The questions everyone asks.</h2>
+    </div>
+    <div class="space-y-3">
+      <details class="group rounded-xl bg-white border border-ink-200 overflow-hidden">
+        <summary class="flex items-center justify-between p-6 font-semibold hover:bg-ink-50 transition">
+          <span>Is this the thing that helps you cheat on interviews?</span>
+          <svg viewBox="0 0 24 24" class="w-5 h-5 text-ink-400 transition-transform" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 9l-7 7-7-7"/></svg>
+        </summary>
+        <div class="px-6 pb-6 text-ink-600 leading-relaxed">No. Relay is explicitly for sales calls between two parties who are both working. Interview cheating tools target one party deceiving another in a gated evaluation. Different product, different ethics. We block that use case in ToS.</div>
+      </details>
+      <details class="group rounded-xl bg-white border border-ink-200 overflow-hidden">
+        <summary class="flex items-center justify-between p-6 font-semibold hover:bg-ink-50 transition">
+          <span>Will the prospect see Relay on my screen share?</span>
+          <svg viewBox="0 0 24 24" class="w-5 h-5 text-ink-400 transition-transform" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 9l-7 7-7-7"/></svg>
+        </summary>
+        <div class="px-6 pb-6 text-ink-600 leading-relaxed">No. The overlay is rendered in a layer that's excluded from screen-capture APIs. Tested on Zoom, Google Meet, Microsoft Teams, and Webex.</div>
+      </details>
+      <details class="group rounded-xl bg-white border border-ink-200 overflow-hidden">
+        <summary class="flex items-center justify-between p-6 font-semibold hover:bg-ink-50 transition">
+          <span>Do I need to tell the prospect I'm recording?</span>
+          <svg viewBox="0 0 24 24" class="w-5 h-5 text-ink-400 transition-transform" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 9l-7 7-7-7"/></svg>
+        </summary>
+        <div class="px-6 pb-6 text-ink-600 leading-relaxed">Depends on your jurisdiction. Relay defaults to announcing recording at the top of the call in two-party consent states (CA, FL, IL, MA, MD, MT, NH, PA, WA). You can disable the announcement where it's not required.</div>
+      </details>
+      <details class="group rounded-xl bg-white border border-ink-200 overflow-hidden">
+        <summary class="flex items-center justify-between p-6 font-semibold hover:bg-ink-50 transition">
+          <span>Do you train on my call data?</span>
+          <svg viewBox="0 0 24 24" class="w-5 h-5 text-ink-400 transition-transform" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 9l-7 7-7-7"/></svg>
+        </summary>
+        <div class="px-6 pb-6 text-ink-600 leading-relaxed">No. Your recordings, transcripts, and playbook content are never used to train any model. Full stop. SOC 2 Type II in Q4 2026.</div>
+      </details>
+      <details class="group rounded-xl bg-white border border-ink-200 overflow-hidden">
+        <summary class="flex items-center justify-between p-6 font-semibold hover:bg-ink-50 transition">
+          <span>Which platforms?</span>
+          <svg viewBox="0 0 24 24" class="w-5 h-5 text-ink-400 transition-transform" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 9l-7 7-7-7"/></svg>
+        </summary>
+        <div class="px-6 pb-6 text-ink-600 leading-relaxed">macOS 13+ and Windows 11. Linux and iOS are on the 2027 roadmap.</div>
+      </details>
+      <details class="group rounded-xl bg-white border border-ink-200 overflow-hidden">
+        <summary class="flex items-center justify-between p-6 font-semibold hover:bg-ink-50 transition">
+          <span>When can I actually use it?</span>
+          <svg viewBox="0 0 24 24" class="w-5 h-5 text-ink-400 transition-transform" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 9l-7 7-7-7"/></svg>
+        </summary>
+        <div class="px-6 pb-6 text-ink-600 leading-relaxed">Private beta rolls out in Q3 2026. Waitlist subscribers get first access in cohorts of 50. General availability Q4 2026.</div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section class="py-24 md:py-32 bg-ink-950 text-ink-50 relative overflow-hidden">
+  <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-mint-500/10 rounded-full blur-3xl"></div>
+  <div class="max-w-4xl mx-auto px-6 text-center relative">
+    <h2 class="text-4xl md:text-6xl font-black tracking-tight leading-[1.05] mb-6">
+      Stop losing deals <span class="text-mint-400">in real time.</span>
+    </h2>
+    <p class="text-xl text-ink-400 max-w-2xl mx-auto mb-10">First 500 on the waitlist get 50% off their first year. No credit card until beta.</p>
+    <form onsubmit="handleWaitlist(event)" class="flex flex-col sm:flex-row gap-3 max-w-lg mx-auto">
+      <input type="email" required placeholder="you@company.com" class="flex-1 px-4 py-3.5 rounded-lg bg-ink-900 border border-ink-800 text-ink-50 placeholder:text-ink-500 focus:outline-none focus:border-mint-500 focus:ring-2 focus:ring-mint-500/20" />
+      <button type="submit" class="bg-mint-500 text-ink-950 font-semibold px-6 py-3.5 rounded-lg hover:bg-mint-400 transition whitespace-nowrap">Join waitlist</button>
+    </form>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="border-t border-ink-200 py-12">
+  <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-6">
+    <div class="flex items-center gap-2 font-bold text-lg tracking-tight">
+      <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-ink-950 text-ink-50">
+        <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </span>
+      Relay
+    </div>
+    <div class="flex items-center gap-6 text-sm text-ink-500">
+      <a href="#" class="hover:text-ink-950 transition">Privacy</a>
+      <a href="#" class="hover:text-ink-950 transition">Terms</a>
+      <a href="#" class="hover:text-ink-950 transition">Security</a>
+      <a href="mailto:hello@relay.desk" class="hover:text-ink-950 transition">hello@relay.desk</a>
+    </div>
+    <div class="text-sm text-ink-400">© 2026 Relay Desk</div>
+  </div>
+</footer>
+
+<script>
+  function handleWaitlist(e) {
+    e.preventDefault();
+    const email = e.target.querySelector('input[type=email]').value;
+    // TODO: wire to Formspree / Tally / own backend. Example:
+    // fetch('https://formspree.io/f/YOUR_ID', { method:'POST', body: new FormData(e.target), headers:{Accept:'application/json'} })
+    alert(`Thanks! We'll email ${email} when your beta slot opens. (Backend not yet wired — see handleWaitlist in index.html.)`);
+    e.target.reset();
+  }
+</script>
+</body>
 </html>
